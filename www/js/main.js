@@ -46,7 +46,8 @@ function welcome() {
   sheet({
     title: 'أهلاً في ' + CONFIG.NAME + ' 👋',
     body: h('div', {}, h('p', {}, 'سعراتك وتمارينك ووزنك وماءك في مكان واحد.'),
-      h('p', { class: 'mute' }, 'عندك ' + CONFIG.TRIAL_DAYS + ' أيام تجربة مجانية بكل المميزات. بياناتك محفوظة على جهازك.')),
+      h('p', { class: 'mute' }, 'عندك ' + CONFIG.TRIAL_DAYS + ' أيام تجربة مجانية بكل المميزات. بياناتك محفوظة على جهازك.'),
+      h('p', { class: 'mute', style: { fontSize: '12px' } }, 'تنبيه: كل الأرقام (السعرات والماكروز والأهداف) تقديرية وليست نصيحة طبية. استشر طبيباً أو أخصائي تغذية لحالتك.')),
     actions: [{ label: 'يلا نبدأ', kind: 'primary', onClick: () => Store.mutate((s) => { s.meta.onboarded = true; }) }],
     onClose: () => Store.mutate((s) => { s.meta.onboarded = true; }),
   });

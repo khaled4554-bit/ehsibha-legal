@@ -49,15 +49,18 @@ async function refresh() {
   else if (r.status === 400 || r.status === 401) await store(null);
 }
 
-// دخول بالإيميل: يوصلك رمز من 6 أرقام (بدون كلمة مرور)
-export async function emailStart(email) {
-  const r = await api('/auth/v1/otp', { method: 'POST', auth: false, body: { email: String(email).trim(), create_user: true } });
-  return r.ok ? { ok: true } : { ok: false, msg: r.err };
-}
-export async function emailVerify(email, token) {
-  const r = await api('/auth/v1/verify', { method: 'POST', auth: false, body: { type: 'email', email: String(email).trim(), token: String(token).trim() } });
+// دخول بالإيميل وكلمة المرور (لا يحتاج خدمة إرسال بريد)
+export async function emailSignIn(email, password) {
+  const r = await api('/auth/v1/token?grant_type=password', { method: 'POST', auth: false, body: { email: String(email).trim(), password: String(password) } });
   if (r.ok && r.data && r.data.access_token) { await store(r.data); return { ok: true }; }
-  return { ok: false, msg: r.err || 'الرمز غير صحيح' };
+  return { ok: false, msg: 'الإيميل أو كلمة المرور غير صحيحة' };
+}
+export async function emailSignUp(email, password) {
+  if (String(password).length < 8) return { ok: false, msg: 'كلمة المرور 8 أحرف على الأقل' };
+  const r = await api('/auth/v1/signup', { method: 'POST', auth: false, body: { email: String(email).trim(), password: String(password) } });
+  if (!r.ok) return { ok: false, msg: /already|registered/i.test(String(r.err)) ? 'هذا الإيميل مسجّل، سجّل دخول' : (r.err || 'تعذّر إنشاء الحساب') };
+  if (r.data && r.data.access_token) { await store(r.data); return { ok: true }; }
+  return { ok: false, msg: 'أرسلنا رابط تأكيد لبريدك. أكّده ثم سجّل دخول.' };
 }
 
 // Sign in with Apple (داخل تطبيق iOS)
