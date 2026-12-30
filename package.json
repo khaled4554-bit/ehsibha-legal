@@ -1,0 +1,26 @@
+{
+  "name": "ehsibha",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "sync": "cap sync",
+    "assets": "capacitor-assets generate --ios --android",
+    "ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "latest",
+    "@capacitor/ios": "latest",
+    "@capacitor/android": "latest",
+    "@capacitor/preferences": "latest",
+    "@capacitor/local-notifications": "latest",
+    "@capacitor/share": "latest",
+    "@capacitor/browser": "latest",
+    "@capacitor-mlkit/barcode-scanning": "latest",
+    "@revenuecat/purchases-capacitor": "latest",
+    "@capacitor-community/apple-sign-in": "latest"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "latest",
+    "@capacitor/assets": "latest"
+  }
+}
