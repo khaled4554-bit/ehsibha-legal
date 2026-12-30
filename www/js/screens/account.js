@@ -50,26 +50,25 @@ function profileSheet() {
 
 function loginSheet() {
   const email = h('input', { type: 'email', dir: 'ltr', placeholder: 'you@example.com', autocomplete: 'email' });
-  const code = h('input', { inputmode: 'numeric', dir: 'ltr', placeholder: 'الرمز المكوّن من 6 أرقام', style: { display: 'none' } });
+  const pass = h('input', { type: 'password', dir: 'ltr', placeholder: 'كلمة المرور (8 أحرف أو أكثر)', autocomplete: 'current-password' });
   const msg = h('div', { class: 'err' });
-  const go = h('button', { class: 'btn primary block' }, 'أرسل لي الرمز');
-  let step = 1; let sh;
-  go.onclick = async () => {
-    msg.textContent = ''; go.disabled = true;
-    if (step === 1) {
-      const r = await Acc.emailStart(email.value);
-      if (r.ok) { step = 2; code.style.display = ''; go.textContent = 'تأكيد'; msg.textContent = 'أرسلنا رمزاً إلى بريدك.'; } else msg.textContent = r.msg;
-    } else {
-      const r = await Acc.emailVerify(email.value, code.value);
-      if (r.ok) { sh.close(); toast('تم تسجيل الدخول ✅'); await Acc.saveProfile(S.profile); } else msg.textContent = r.msg;
-    }
-    go.disabled = false;
+  const done = async () => { sh.close(); toast('تم تسجيل الدخول ✅'); await Acc.saveProfile(S.profile); };
+  const run = async (fn, btn) => {
+    msg.textContent = ''; btn.disabled = true;
+    const r = await fn(email.value, pass.value);
+    if (r.ok) await done(); else msg.textContent = r.msg;
+    btn.disabled = false;
   };
-  const apple = h('button', { class: 'btn block', style: { background: '#000', color: '#fff', marginBottom: '12px' }, onclick: async () => { const r = await Acc.appleSignIn(); if (r.ok) { sh.close(); toast('تم تسجيل الدخول ✅'); await Acc.saveProfile(S.profile); } else if (!r.cancelled) msg.textContent = r.msg; } }, ' الدخول بحساب آبل');
+  const inBtn = h('button', { class: 'btn primary block' }, 'دخول');
+  const upBtn = h('button', { class: 'btn block', style: { marginTop: '8px' } }, 'إنشاء حساب جديد');
+  inBtn.onclick = () => run(Acc.emailSignIn, inBtn);
+  upBtn.onclick = () => run(Acc.emailSignUp, upBtn);
+  let sh;
+  const apple = h('button', { class: 'btn block', style: { background: '#000', color: '#fff', marginBottom: '12px' }, onclick: async () => { const r = await Acc.appleSignIn(); if (r.ok) await done(); else if (!r.cancelled) msg.textContent = r.msg; } }, ' الدخول بحساب آبل');
   sh = sheet({
     title: 'تسجيل الدخول',
-    body: h('div', {}, h('div', { class: 'hint', style: { marginTop: 0 } }, 'الحساب اختياري: التطبيق يشتغل كامل بدونه. تحتاجه فقط لنشر الجداول ومشاركتها.'),
-      apple, field('أو بالبريد (بدون كلمة مرور)', email), code, go, msg),
+    body: h('div', {}, h('div', { class: 'hint', style: { marginTop: 0 } }, 'الحساب اختياري: التطبيق يشتغل كامل بدونه. تحتاجه فقط للمجتمع ونشر المحتوى.'),
+      apple, field('أو بالإيميل', email), field('كلمة المرور', pass), inBtn, upBtn, msg),
   });
 }
 
